@@ -225,6 +225,8 @@ def main(argv=None):
             if a.top_per_video < 1:
                 raise SystemExit("--top-per-video must be at least 1")
             options["top_per_video"] = a.top_per_video
+        if getattr(a, "offset", 0) < 0:
+            raise SystemExit("--offset must be >= 0")
         if a.window < 0:
             raise SystemExit(f"--window must be >= 0 (hits merge within this many seconds), got {a.window:g}")
         if a.t_from is not None and a.t_to is not None and a.t_from > a.t_to:
@@ -237,7 +239,8 @@ def main(argv=None):
         vs = VidSearch.load(a.db)
         color = not (a.no_color or os.environ.get("NO_COLOR"))
         if a.image:
-            res = vs.search_image(a.image, a.k, **options)
+            offset = getattr(a, "offset", 0)
+            res = vs.search_image(a.image, a.k + offset, **options)[offset:]
             _print_results(res, a.json, links=not a.no_links, color=color)
             _export(res, a.export)
             _write_outputs(res, a)
